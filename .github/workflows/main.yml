@@ -1,0 +1,32 @@
+name: Busca de Vagas Diária
+
+on:
+  schedule:
+    # Horários convertidos para UTC (Brasília -3h)
+    # 09h00 -> 12:00
+    # 11h00 -> 14:00
+    # 14h00 -> 17:00
+    # 17h30 -> 20:30
+    - cron: '0 12,14,17 * * *'
+    - cron: '30 20 * * *'
+  workflow_dispatch: # Permite rodar manualmente para testar
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@v3
+
+      - name: Configurar Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.9'
+
+      - name: Instalar dependências
+        run: pip install requests
+
+      - name: Executar script
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+        run: python vagas.py
